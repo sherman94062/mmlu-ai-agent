@@ -1,0 +1,52 @@
+version: 2
+
+sources:
+  - name: mmlu
+    description: "MMLU (Massive Multitask Language Understanding) benchmark dataset"
+    schema: mmlu
+    tables:
+      - name: questions
+        description: "14K multiple choice questions across 57 academic subjects"
+        columns:
+          - name: question_id
+            description: "Unique question identifier"
+          - name: question
+            description: "The question text"
+          - name: subject
+            description: "Academic subject (e.g., abstract_algebra, anatomy)"
+          - name: category
+            description: "Broad category (STEM, Humanities, Social Sciences, Professional)"
+          - name: subcategory
+            description: "Discipline within category (e.g., Mathematics, Biology)"
+          - name: choice_a
+            description: "Answer choice A"
+          - name: choice_b
+            description: "Answer choice B"
+          - name: choice_c
+            description: "Answer choice C"
+          - name: choice_d
+            description: "Answer choice D"
+          - name: correct_answer
+            description: "Correct answer letter (A, B, C, or D)"
+
+      - name: subjects
+        description: "Dimension table of 57 academic subjects"
+        columns:
+          - name: subject
+            description: "Subject identifier"
+          - name: category
+            description: "Broad category"
+          - name: subcategory
+            description: "Discipline within category"
+          - name: question_count
+            description: "Number of questions in this subject"
+
+      - name: categories
+        description: "Dimension table of 4 broad categories"
+        columns:
+          - name: category
+            description: "Category name"
+          - name: subject_count
+            description: "Number of subjects in this category"
+          - name: question_count
+            description: "Total questions in this category"

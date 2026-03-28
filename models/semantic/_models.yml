@@ -1,0 +1,140 @@
+version: 2
+
+time_spines:
+  - name: metricflow_time_spine
+    granularity: day
+    column: date_day
+
+models:
+  - name: dim_subjects
+    description: "Dimension table of 57 academic subjects with metadata"
+    columns:
+      - name: subject
+        description: "Subject identifier"
+        tests:
+          - unique
+          - not_null
+      - name: category
+        description: "Broad category (STEM, Humanities, Social Sciences, Professional)"
+      - name: subcategory
+        description: "Discipline within category"
+      - name: question_count
+        description: "Number of questions"
+      - name: difficulty_level
+        description: "Estimated difficulty (basic, intermediate, advanced, varied)"
+      - name: education_level
+        description: "Educational level (K-8, High School, College, Professional, General)"
+
+  - name: fct_questions
+    description: "Fact table of 14K benchmark questions with enriched metadata"
+    columns:
+      - name: question_id
+        description: "Unique question identifier"
+        tests:
+          - unique
+          - not_null
+      - name: question_text
+        description: "The question text"
+      - name: subject
+        description: "Academic subject"
+      - name: category
+        description: "Broad category"
+      - name: correct_answer
+        description: "Correct answer (A, B, C, or D)"
+      - name: question_type
+        description: "Classified question type"
+      - name: difficulty_level
+        description: "Subject-based difficulty estimate"
+      - name: question_complexity
+        description: "Length-based complexity (short, medium, long)"
+
+  - name: subject_summary
+    description: "Aggregated statistics per subject for analytics"
+    columns:
+      - name: subject
+        description: "Subject identifier"
+      - name: total_questions
+        description: "Total question count"
+      - name: avg_question_length
+        description: "Average question length in characters"
+
+semantic_models:
+  - name: mmlu_metrics
+    description: "MMLU benchmark metrics for AI evaluation analysis"
+    model: ref('fct_questions')
+    defaults:
+      agg_time_dimension: metric_date
+    entities:
+      - name: question
+        type: primary
+        expr: question_id
+      - name: subject_key
+        type: foreign
+        expr: subject
+    dimensions:
+      - name: metric_date
+        type: time
+        type_params:
+          time_granularity: day
+        expr: metric_date
+      - name: subject
+        type: categorical
+        expr: subject
+      - name: category
+        type: categorical
+        expr: category
+      - name: subcategory
+        type: categorical
+        expr: subcategory
+      - name: difficulty_level
+        type: categorical
+        expr: difficulty_level
+      - name: education_level
+        type: categorical
+        expr: education_level
+      - name: question_type
+        type: categorical
+        expr: question_type
+      - name: question_complexity
+        type: categorical
+        expr: question_complexity
+      - name: correct_answer
+        type: categorical
+        expr: correct_answer
+    measures:
+      - name: question_count
+        description: "Count of questions"
+        agg: sum
+        expr: question_count
+      - name: avg_question_length
+        description: "Average question length"
+        agg: average
+        expr: question_length
+      - name: total_question_length
+        description: "Sum of question lengths"
+        agg: sum
+        expr: question_length
+
+metrics:
+  - name: total_questions
+    description: "Total number of benchmark questions"
+    type: simple
+    label: "Total Questions"
+    type_params:
+      measure: question_count
+
+  - name: average_question_length
+    description: "Average length of questions in characters"
+    type: simple
+    label: "Avg Question Length"
+    type_params:
+      measure: avg_question_length
+
+  - name: questions_per_subject
+    description: "Average questions per subject"
+    type: derived
+    label: "Questions per Subject"
+    type_params:
+      expr: total_questions / 57
+      metrics:
+        - name: total_questions
